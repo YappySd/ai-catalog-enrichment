@@ -1,0 +1,74 @@
+# Налаштування наповнення каталогу. Всі шляхи — відносно цього файлу.
+
+[input]
+# Аркуш Excel: номер (з 0) або назва
+sheet = 0
+# Колонка з унікальним кодом товару (артикул/SKU). Якщо колонки немає — береться номер рядка.
+id_column = "Артикул"
+title_column = "Назва"
+# Що з рядка відправляти моделі. Порожні клітинки пропускаються.
+text_columns = ["Назва", "Бренд", "Опис постачальника", "Характеристики постачальника"]
+
+[output]
+category_column = "Категорія"
+category_id_column = "ID категорії"
+description_column = "Опис"
+attributes_column = "Характеристики"
+tags_column = "Теги"
+seo_title_column = "SEO title"
+meta_description_column = "Meta description"
+status_column = "Статус"
+notes_column = "Зауваження"
+
+[categories]
+file = "data/categories.txt"
+# Скільки кандидатів-категорій показувати моделі на кожен товар.
+# Дерево на тисячі категорій не влазить у запит, тому спочатку локально відбираємо схожі.
+# 0 — віддавати все дерево.
+candidates_per_item = 12
+
+[ai]
+# mock — заглушка без ключа (для демо і тестів)
+# openai | gemini | openai_compatible (OpenRouter, DeepSeek, Ollama, LM Studio...)
+provider = "mock"
+model = "gpt-4o-mini"
+# Назва змінної оточення з ключем (сам ключ — в .env або в оточенні, не тут)
+api_key_env = "OPENAI_API_KEY"
+# Для openai_compatible: напр. https://openrouter.ai/api/v1 або http://localhost:11434/v1
+base_url = ""
+language = "uk"
+temperature = 0.4
+batch_size = 10
+concurrency = 4
+max_retries = 4
+timeout_seconds = 90
+# Скільки разів просити модель виправити товар, що не пройшов перевірку
+fix_attempts = 1
+
+[pricing]
+# Ціна за 1 млн токенів у доларах. Візьміть актуальну з прайсу провайдера.
+input_per_million = 0.15
+output_per_million = 0.60
+# Запуск зупиниться, щойно витрати досягнуть ліміту. 0 — без ліміту.
+budget_usd = 5.0
+
+[rules]
+description_min_chars = 350
+description_max_chars = 1500
+tags_min = 3
+tags_max = 10
+seo_title_max = 70
+meta_description_max = 160
+max_attributes = 15
+# Нижче цієї впевненості товар позначається «перевірити вручну»
+min_confidence = 0.6
+# Ціни змінюються — в описі їм не місце
+forbid_prices = true
+stop_words = ["найкращий у світі", "100% гарантія", "найдешевший", "копія", "репліка"]
+
+[cache]
+path = ".cache/catalog_ai.sqlite"
+
+[mock]
+# Частка запитів, на які заглушка відповідає помилкою 429 (перевірка повторів)
+error_rate = 0.0
