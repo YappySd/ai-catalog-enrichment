@@ -212,7 +212,7 @@ class Enricher:
                 estimate_tokens(self._system) * 2, OUTPUT_TOKENS_PER_ITEM * len(batch)
             )
             if self.cost.over_budget(upcoming):
-                self._stop = f"досягнуто бюджет ${self.cfg.pricing.budget_usd:.2f}"
+                self._stop = f"досягнуто бюджет ${self.cfg.pricing.budget_usd:g}"
                 return
             started = time.monotonic()
             usage = [0, 0]

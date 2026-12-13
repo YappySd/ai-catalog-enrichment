@@ -111,12 +111,19 @@ def _supplier_attrs(text: str) -> dict[str, str]:
     return out
 
 
+_PROMO = re.compile(r"акці|знижк|розпродаж|\d+\s*%", re.I)
+
+
 def _first_sentences(text: str, limit: int = 260) -> str:
+    """Перші речення опису постачальника без реклами, капсу і знаків оклику."""
     text = _SHOUT.sub("", text)
-    text = re.sub(r"!{2,}", ".", text).strip()
+    text = re.sub(r"!+", ".", text).strip()
     out = ""
     for sent in re.split(r"(?<=[.!?])\s+", text):
-        if not sent or len(out) + len(sent) > limit:
+        sent = sent.strip()
+        if not sent or _PROMO.search(sent) or len(sent) < 4:
+            continue
+        if len(out) + len(sent) > limit:
             break
         out += (" " if out else "") + sent[0].upper() + sent[1:]
     return out
@@ -208,7 +215,7 @@ class MockProvider(Provider):
                     break
         for name, rx in _PATTERNS:
             m = rx.search(title) or rx.search(raw_attrs)
-            if m and name not in attrs:
+            if m and name not in attrs and f"{m.group(1)} {m.group(2)}" not in attrs.values():
                 attrs[name] = f"{m.group(1)} {m.group(2)}"
 
         intro = _pick(_INTRO.get(top, _GENERIC_INTRO), pid).format(title=title)

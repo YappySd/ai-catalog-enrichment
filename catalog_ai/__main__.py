@@ -26,6 +26,10 @@ def _build(args):
         cfg.ai.provider = args.provider
     if args.budget is not None:
         cfg.pricing.budget_usd = args.budget
+    if args.batch_size:
+        cfg.ai.batch_size = args.batch_size
+    if args.concurrency:
+        cfg.ai.concurrency = args.concurrency
     tree = CategoryTree.from_file(cfg.categories.file)
     df = read_table(args.input, cfg.input.sheet)
     if args.limit:
@@ -151,6 +155,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--provider", help="перевизначити [ai] provider")
         p.add_argument("--limit", type=int, default=0, help="тільки перші N рядків")
         p.add_argument("--budget", type=float, default=None, help="ліміт витрат, $")
+        p.add_argument("--batch-size", type=int, default=0, help="товарів в одному запиті")
+        p.add_argument("--concurrency", type=int, default=0, help="запитів одночасно")
         if name == "run":
             p.add_argument("-o", "--output", default="out/catalog_enriched.xlsx")
             p.add_argument(
